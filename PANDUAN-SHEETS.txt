@@ -1,0 +1,16 @@
+PANDUAN GOOGLE SHEETS + APPS SCRIPT (GRATIS SELAMANYA & MUDAH DIKELOLA)
+
+1. Buka https://sheets.google.com dan buat Spreadsheet baru (misalnya: DNLOOP Database).
+2. Di menu atas Google Sheet, klik Extensions -> Apps Script.
+3. Hapus kode bawaan di Apps Script, lalu tempel seluruh isi file Code.gs dan klik Save (ikon disket).
+4. Klik tombol Deploy -> New deployment.
+   - Pilih tipe: Web app.
+   - Execute as: Me.
+   - Who has access: Anyone.
+   - Klik Deploy, izinkan akses akun Google Anda (jika muncul peringatan "Google hasn't verified this app", klik Advanced -> Go to project (unsafe) -> Allow).
+   - Salin Web App URL yang berakhiran /exec.
+5. Buka file sheets-config.js di folder ini:
+   - Tempel Web App URL ke bagian webAppUrl.
+   - Samakan adminToken dengan SECRET_TOKEN di Code.gs.
+6. Upload seluruh isi folder ini ke Netlify (https://app.netlify.com/drop).
+   - Anda bisa mengedit produk, stok, harga, banner, atau pesanan langsung di Google Sheet maupun lewat tombol ADMIN di website!

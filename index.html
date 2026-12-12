@@ -1,0 +1,942 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#080808">
+<title>DNLOOP — Made to stand out</title>
+<style>
+:root{--bg:#080808;--panel:#111;--line:#292929;--muted:#999;--white:#f5f5f2}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--white);font-family:Arial,Helvetica,sans-serif}
+button,input,textarea,select{font:inherit}
+button{cursor:pointer}
+.wrap{max-width:1240px;margin:auto;padding:0 26px}
+.top{min-height:36px;padding:8px 16px;background:#eee;color:#111;text-align:center;font-size:10px;letter-spacing:2px;display:grid;place-items:center;font-weight:bold}
+.nav{height:76px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between}
+.logo{font-weight:900;letter-spacing:7px;font-size:21px;color:white;text-decoration:none}
+.navlinks{display:flex;gap:25px;font-size:11px;letter-spacing:1.5px;align-items:center}
+.nav a{color:inherit;text-decoration:none}
+.nav button,.btn{border:1px solid #eee;background:#eee;color:#080808;padding:14px 20px;font-size:10px;letter-spacing:1.5px;font-weight:bold}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.nav .ghost{background:transparent;color:white;border:0}
+.hero{min-height:490px;display:flex;align-items:center;justify-content:center;text-align:center;background:linear-gradient(0deg,#080808 0%,rgba(8,8,8,.35) 100%),radial-gradient(ellipse at 50% 42%,#292929 0%,#080808 65%);border-bottom:1px solid var(--line);padding:40px 20px}
+.eyebrow{font-size:10px;letter-spacing:4px;color:#aaa}
+.hero h1{font-size:clamp(42px,8vw,92px);letter-spacing:-4px;line-height:.92;margin:22px 0}
+.hero p{color:#aaa;font-size:13px;letter-spacing:1px}
+.po-badge{display:inline-block;margin-top:14px;padding:6px 14px;border:1px solid #444;font-size:10px;letter-spacing:2px}
+.po-badge.open{border-color:#4ade80;color:#4ade80}
+.po-badge.closed{border-color:#f87171;color:#f87171}
+.announcement-bar{background:#141414;border:1px solid #333;padding:14px 18px;margin-bottom:24px;font-size:12px;color:#ddd;line-height:1.6}
+.section{padding:75px 0}
+.section-head{display:flex;align-items:end;justify-content:space-between;margin-bottom:28px;gap:12px;flex-wrap:wrap}
+.section h2{font-size:28px;letter-spacing:2px;margin:8px 0}
+.muted{color:var(--muted)}
+.filter-bar{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:22px}
+.filter-bar button{padding:9px 14px;font-size:10px;letter-spacing:1.5px}
+.filter-bar button.active{background:#eee;color:#080808;border-color:#eee}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+.product{background:#101010;border:1px solid var(--line);display:flex;flex-direction:column}
+.product img{width:100%;height:420px;object-fit:contain;background:#f4f4f2;display:block}
+.product-info{padding:18px;display:flex;flex-direction:column;flex:1}
+.product-meta{display:flex;justify-content:space-between;align-items:center;font-size:10px;letter-spacing:1.5px;color:#888;margin-bottom:8px}
+.product-info h3{font-size:13px;letter-spacing:1.5px;margin:0 0 8px}
+.product-info p{font-size:12px;color:#aaa;min-height:32px;line-height:1.6}
+.price{font-size:12px;margin:14px 0;color:#ddd;font-weight:bold}
+.product-info button{width:100%;margin-top:auto}
+.outline{background:transparent;color:white;border:1px solid #777;padding:13px 18px;font-size:10px;letter-spacing:1.5px}
+.outline.danger{border-color:#a33;color:#f87171}
+.features{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.feature{padding:25px;border:1px solid var(--line)}
+.feature b{font-size:11px;letter-spacing:1px}
+.feature p{font-size:12px;color:#999;line-height:1.7}
+.footer{border-top:1px solid var(--line);padding:35px 0;color:#999;font-size:10px;letter-spacing:2px}
+.footerrow{display:flex;justify-content:space-between;align-items:center}
+.footer a{color:#fff}
+.modal{position:fixed;inset:0;background:#000c;display:none;align-items:center;justify-content:center;padding:18px;z-index:50}
+.modal.open{display:flex}
+.dialog{width:min(740px,100%);max-height:90vh;overflow:auto;background:#101010;border:1px solid #444;padding:25px}
+.dialog h2{font-size:19px;letter-spacing:2px;margin-top:0}
+.close{float:right;background:none;border:0;color:white;font-size:24px;line-height:1}
+.field{display:grid;gap:7px;margin:14px 0}
+.field label{font-size:10px;color:#aaa;letter-spacing:1px}
+.field input,.field textarea,.field select{background:#080808;border:1px solid #444;color:white;padding:12px;width:100%}
+.field textarea{min-height:80px}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.notice{padding:13px;border:1px solid #444;color:#ccc;font-size:12px;line-height:1.6;background:#0c0c0c}
+.notice.err{border-color:#a33;color:#fca5a5}
+.notice.ok{border-color:#2e7d32;color:#86efac}
+.cartline{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;border-bottom:1px solid #333;padding:12px 0;font-size:12px}
+.adminbar{display:flex;gap:8px;flex-wrap:wrap;margin:18px 0}
+.adminbar button{padding:10px 12px}
+.adminbar button.active{background:#eee;color:#080808;border-color:#eee}
+.addon-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:12px 0}
+.addon-card{border:1px solid #444;padding:14px;display:flex;justify-content:space-between;gap:14px;align-items:center}
+.addon-card .addon-info{min-width:0}
+.addon-card b{font-size:12px;letter-spacing:.5px}
+.addon-card .addon-desc{font-size:11px;color:#999;margin-top:5px}
+.addon-qty{width:76px;flex:0 0 76px;background:#080808;border:1px solid #666;color:#fff;padding:10px;text-align:center}
+.totalbox{border-top:1px solid #444;padding:14px 0;margin-top:12px;display:flex;justify-content:space-between;font-size:13px}
+.adminproduct{border:1px solid #333;padding:14px;margin:10px 0;display:grid;grid-template-columns:72px 1fr;gap:14px;align-items:center}
+.adminproduct img{width:72px;height:72px;object-fit:cover;background:#eee}
+.btn-row{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.btn-row button{padding:8px 12px}
+.status-pill{display:inline-block;padding:3px 8px;font-size:10px;letter-spacing:1px;border:1px solid #555}
+.hidden{display:none!important}
+.small{font-size:10px;color:#888;line-height:1.6}
+@media(max-width:650px){
+  .wrap{padding:0 17px}
+  .nav{height:65px}
+  .navlinks{gap:12px}
+  .navlinks a:nth-child(2){display:none}
+  .hero{min-height:410px}
+  .grid{grid-template-columns:1fr}
+  .product img{height:350px}
+  .features{grid-template-columns:1fr}
+  .addon-grid{grid-template-columns:1fr}
+  .section{padding:55px 0}
+  .row{grid-template-columns:1fr}
+  .footerrow{gap:16px;flex-direction:column;align-items:flex-start}
+}
+</style>
+</head>
+<body>
+<div class="top" id="topBanner">INDEPENDENT KNITWEAR · MADE TO STAND OUT</div>
+
+<header class="wrap nav">
+  <a class="logo" href="#home">DNLOOP</a>
+  <nav class="navlinks">
+    <a href="#shop">SHOP</a>
+    <a href="#about">ABOUT</a>
+    <button class="ghost" onclick="openCart()">BAG (<span id="bagCount">0</span>)</button>
+  </nav>
+  <button class="outline" onclick="openAdmin()">ADMIN</button>
+</header>
+
+<main id="home">
+  <section class="hero">
+    <div>
+      <div class="eyebrow">HANDMADE · PERSONAL · UNEXPECTED</div>
+      <h1>DISCOVER<br>YOUR STYLE.</h1>
+      <p>WEAR YOUR OWN KIND OF LOOP.</p>
+      <div id="preorderBadge" class="po-badge open">PRE-ORDER OPEN</div><br>
+      <a class="btn" href="#shop" style="display:inline-block;text-decoration:none;margin-top:18px">EXPLORE THE DROP</a>
+    </div>
+  </section>
+
+  <section class="wrap section" id="shop">
+    <div id="announcementBox" class="announcement-bar hidden"></div>
+    <div class="section-head">
+      <div>
+        <div class="eyebrow">THE COLLECTION</div>
+        <h2>SELECT YOUR LOOP</h2>
+      </div>
+      <div class="muted" style="font-size:11px" id="productCounter">01 — 02</div>
+    </div>
+    <div class="filter-bar" id="categoryFilters"></div>
+    <div class="grid" id="products">
+      <div class="notice">Memuat katalog dari Google Sheets...</div>
+    </div>
+  </section>
+
+  <section class="wrap section" id="about">
+    <div class="eyebrow">WHY DNLOOP</div>
+    <h2>NOT MADE TO BLEND IN.</h2>
+    <div class="features">
+      <div class="feature"><b>01 / HANDMADE FEEL</b><p>Setiap piece punya karakter sendiri. Detail dan opsi custom bisa disesuaikan.</p></div>
+      <div class="feature"><b>02 / YOUR DETAILS</b><p>Pilih add-on dan ceritakan detail yang kamu inginkan saat checkout.</p></div>
+      <div class="feature"><b>03 / MADE FOR YOU</b><p>Pesanan dan detail custom akan tercatat untuk dikonfirmasi oleh tim DNLOOP.</p></div>
+    </div>
+  </section>
+</main>
+
+<footer class="footer">
+  <div class="wrap footerrow">
+    <a class="logo" href="#home">DNLOOP</a>
+    <span>© 2026 DNLOOP. ALL RIGHTS RESERVED.</span>
+    <span><a id="igLink" href="#" target="_blank" rel="noopener">INSTAGRAM</a> · <a id="waLink" href="#" target="_blank" rel="noopener">WHATSAPP</a></span>
+  </div>
+</footer>
+
+<div class="modal" id="productModal">
+  <div class="dialog">
+    <button class="close" onclick="closeModal('productModal')">×</button>
+    <div id="productDetail"></div>
+  </div>
+</div>
+
+<div class="modal" id="cartModal">
+  <div class="dialog">
+    <button class="close" onclick="closeModal('cartModal')">×</button>
+    <h2>YOUR BAG</h2>
+    <div id="cartItems"></div>
+    <div id="cartTotalBox" class="totalbox hidden">
+      <span>ESTIMATED BAG TOTAL</span>
+      <b id="cartGrandTotal">Rp 0</b>
+    </div>
+
+    <div id="checkoutForm" class="hidden">
+      <h2>CHECKOUT DETAILS</h2>
+      <form id="orderForm">
+        <div class="row">
+          <div class="field"><label>FULL NAME *</label><input name="name" required minlength="2" maxlength="100" placeholder="Nama lengkap"></div>
+          <div class="field"><label>WHATSAPP NUMBER *</label><input name="phone" required minlength="8" maxlength="25" placeholder="08xxxxxxxxxx"></div>
+        </div>
+        <div class="field"><label>INSTAGRAM USERNAME *</label><input name="instagram" required minlength="2" maxlength="60" placeholder="@username"></div>
+        <div class="field"><label>ORDER NOTES / CUSTOM REQUEST</label><textarea name="notes" maxlength="1000" placeholder="Warna, detail custom, ukuran, dll."></textarea></div>
+        <div class="field">
+          <label>REFERENCE PHOTO (OPTIONAL · MAX 1MB)</label>
+          <input name="reference" id="referenceFile" type="file" accept="image/*">
+        </div>
+        <div class="notice">Pesanan akan langsung tersimpan ke database Google Sheets DNLOOP.</div>
+        <button id="submitOrderBtn" class="btn" style="width:100%;margin-top:15px">SUBMIT PRE-ORDER</button>
+      </form>
+    </div>
+    <button id="checkoutBtn" class="btn" style="width:100%;margin-top:18px" onclick="showCheckout()">CONTINUE TO CHECKOUT</button>
+  </div>
+</div>
+
+<div class="modal" id="adminModal">
+  <div class="dialog">
+    <button class="close" onclick="closeModal('adminModal')">×</button>
+    <div id="adminContent"></div>
+  </div>
+</div>
+
+<script src="sheets-config.js"></script>
+<script>
+const DEFAULT_PRODUCTS = [
+  {
+    id: 'pink',
+    name: 'PINK KNIT BALACLAVA',
+    desc: 'Ribbed knit full-face balaclava. Soft pink color.',
+    category: 'BALACLAVA',
+    price: 0,
+    stock: 10,
+    image: 'assets/pink-knit.jpeg',
+    visible: true,
+    addons: []
+  },
+  {
+    id: 'horned',
+    name: 'HORNED CUSTOM BALACLAVA',
+    desc: 'Blue crochet balaclava with playful two-tone horns.',
+    category: 'CUSTOM',
+    price: 0,
+    stock: 10,
+    image: 'assets/blue-horned.jpeg',
+    visible: true,
+    addons: []
+  }
+];
+
+const DEFAULT_SETTINGS = {
+  bannerText: 'INDEPENDENT KNITWEAR · MADE TO STAND OUT',
+  announcement: '',
+  preorderOpen: true,
+  preorderNote: 'PRE-ORDER OPEN',
+  instagram: '',
+  whatsapp: ''
+};
+
+let products = [...DEFAULT_PRODUCTS];
+let settings = { ...DEFAULT_SETTINGS };
+let orders = [];
+let selectedCategory = 'ALL';
+let adminSessionToken = sessionStorage.getItem('dn_admin_token') || '';
+let isAdminLoggedIn = false;
+
+let cart = JSON.parse(localStorage.getItem('dn_cart') || '[]');
+function saveCart() { localStorage.setItem('dn_cart', JSON.stringify(cart)); }
+
+function esc(str) {
+  return String(str ?? '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;');
+}
+
+function money(v) {
+  const num = Number(v);
+  return num > 0
+    ? new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', maximumFractionDigits: 0 }).format(num)
+    : 'Price to be confirmed';
+}
+
+function getCfg() {
+  return window.DNLOOP_SHEETS_CONFIG || {};
+}
+
+function isSheetsConfigured() {
+  const u = getCfg().webAppUrl || '';
+  return u.startsWith('https://script.google.com/macros/s/') && !u.includes('PASTE_');
+}
+
+async function apiGet(paramsObj) {
+  const qs = new URLSearchParams(paramsObj).toString();
+  const res = await fetch(`${getCfg().webAppUrl}?${qs}`, { method: 'GET' });
+  return await res.json();
+}
+
+async function apiPost(payload) {
+  const res = await fetch(getCfg().webAppUrl, {
+    method: 'POST',
+    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+    body: JSON.stringify(payload)
+  });
+  return await res.json();
+}
+
+async function loadPublicState() {
+  if (!isSheetsConfigured()) {
+    renderStorefront();
+    return;
+  }
+  try {
+    const data = await apiGet({ action: 'state' });
+    if (data && data.ok) {
+      if (Array.isArray(data.products) && data.products.length) products = data.products;
+      if (data.settings) settings = { ...DEFAULT_SETTINGS, ...data.settings };
+    }
+  } catch (e) {
+    console.error('Gagal memuat dari Google Sheets:', e);
+  }
+  renderStorefront();
+}
+
+async function loadAdminData() {
+  if (!adminSessionToken) return false;
+  const data = await apiGet({ action: 'admin_data', token: adminSessionToken });
+  if (data && data.ok) {
+    isAdminLoggedIn = true;
+    if (Array.isArray(data.products) && data.products.length) products = data.products;
+    if (data.settings) settings = { ...DEFAULT_SETTINGS, ...data.settings };
+    orders = Array.isArray(data.orders) ? data.orders : [];
+    renderStorefront();
+    return true;
+  }
+  isAdminLoggedIn = false;
+  adminSessionToken = '';
+  sessionStorage.removeItem('dn_admin_token');
+  return false;
+}
+
+function renderStorefront() {
+  document.getElementById('topBanner').textContent = settings.bannerText || DEFAULT_SETTINGS.bannerText;
+  const annBox = document.getElementById('announcementBox');
+  if (settings.announcement && settings.announcement.trim()) {
+    annBox.textContent = settings.announcement;
+    annBox.classList.remove('hidden');
+  } else {
+    annBox.classList.add('hidden');
+  }
+
+  const poBadge = document.getElementById('preorderBadge');
+  const isOpen = settings.preorderOpen !== false;
+  poBadge.textContent = settings.preorderNote || (isOpen ? 'PRE-ORDER OPEN' : 'PRE-ORDER CLOSED');
+  poBadge.className = 'po-badge ' + (isOpen ? 'open' : 'closed');
+
+  const visibleProducts = products.filter(p => p.visible !== false);
+  const categories = ['ALL', ...new Set(visibleProducts.map(p => (p.category || 'GENERAL').toUpperCase()))];
+  if (!categories.includes(selectedCategory)) selectedCategory = 'ALL';
+
+  document.getElementById('categoryFilters').innerHTML = categories.length > 2
+    ? categories.map(c => `<button class="outline ${selectedCategory === c ? 'active' : ''}" onclick="setCategory('${esc(c)}')">${esc(c)}</button>`).join('')
+    : '';
+
+  const filtered = selectedCategory === 'ALL'
+    ? visibleProducts
+    : visibleProducts.filter(p => (p.category || 'GENERAL').toUpperCase() === selectedCategory);
+
+  document.getElementById('productCounter').textContent = `01 — ${String(filtered.length).padStart(2, '0')}`;
+
+  document.getElementById('products').innerHTML = filtered.length
+    ? filtered.map(p => {
+        const stock = Number(p.stock ?? 0);
+        const outOfStock = stock <= 0;
+        return `
+        <article class="product">
+          <img src="${esc(p.image || 'assets/pink-knit.jpeg')}" alt="${esc(p.name)}">
+          <div class="product-info">
+            <div class="product-meta">
+              <span>${esc((p.category || 'KNITWEAR').toUpperCase())}</span>
+              <span>${outOfStock ? 'SOLD OUT' : 'STOCK: ' + stock}</span>
+            </div>
+            <h3>${esc(p.name)}</h3>
+            <p>${esc(p.desc)}</p>
+            <div class="price">${money(p.price)}</div>
+            <button class="outline" onclick="detail('${esc(p.id)}')" ${outOfStock || !isOpen ? 'disabled' : ''}>
+              ${!isOpen ? 'PRE-ORDER CLOSED' : (outOfStock ? 'OUT OF STOCK' : 'VIEW PRODUCT')}
+            </button>
+          </div>
+        </article>`;
+      }).join('')
+    : '<div class="notice">Belum ada produk aktif pada kategori ini.</div>';
+
+  document.getElementById('bagCount').textContent = cart.reduce((n, x) => n + x.qty, 0);
+  document.getElementById('igLink').href = settings.instagram || '#';
+  document.getElementById('waLink').href = settings.whatsapp ? 'https://wa.me/' + String(settings.whatsapp).replace(/\D/g, '') : '#';
+}
+
+function setCategory(cat) { selectedCategory = cat; renderStorefront(); }
+
+function detail(id) {
+  const p = products.find(x => x.id === id);
+  if (!p) return;
+  const maxStock = Math.max(1, Number(p.stock ?? 99));
+  const catalog = Array.isArray(p.addons) ? p.addons : [];
+
+  document.getElementById('productDetail').innerHTML = `
+    <div class="row">
+      <img src="${esc(p.image || 'assets/pink-knit.jpeg')}" style="width:100%;background:#eee;object-fit:contain">
+      <div>
+        <div class="eyebrow">DNLOOP / ${esc((p.category || 'PRODUCT').toUpperCase())}</div>
+        <h2>${esc(p.name)}</h2>
+        <p class="muted">${esc(p.desc)}</p>
+        <p><b>${money(p.price)}</b> · <span class="small">Tersedia: ${maxStock}</span></p>
+        <div class="field">
+          <label>QUANTITY (MAX ${maxStock})</label>
+          <input id="qty" type="number" min="1" max="${maxStock}" value="1" oninput="updateDetailTotal('${esc(p.id)}')">
+        </div>
+        <div class="field">
+          <label>CHOOSE YOUR ADD-ONS</label>
+          <div id="addonCatalog" class="addon-grid"></div>
+        </div>
+        <div class="totalbox">
+          <span>ESTIMATED TOTAL</span>
+          <b id="detailTotal">${money(p.price)}</b>
+        </div>
+        <button class="btn" style="width:100%" onclick="addCart('${esc(p.id)}')">ADD TO BAG</button>
+      </div>
+    </div>`;
+
+  document.getElementById('addonCatalog').innerHTML = catalog.length
+    ? catalog.map(a => `
+      <div class="addon-card">
+        <div class="addon-info">
+          <b>${esc(a.name)}</b>
+          <div>${money(a.price)} <span class="muted">/ item</span></div>
+          <div class="addon-desc">${esc(a.desc || '')}</div>
+        </div>
+        <input aria-label="Quantity ${esc(a.name)}" class="addon-qty" type="number" min="0" step="1" value="0" data-addon-id="${esc(a.id)}" oninput="updateDetailTotal('${esc(p.id)}')">
+      </div>`).join('')
+    : '<p class="muted small">Belum ada add-on tersedia untuk produk ini.</p>';
+
+  openModal('productModal');
+}
+
+function updateDetailTotal(id) {
+  const p = products.find(x => x.id === id);
+  if (!p) return;
+  const maxStock = Math.max(1, Number(p.stock ?? 99));
+  const qtyEl = document.getElementById('qty');
+  const qty = Math.min(maxStock, Math.max(1, Number(qtyEl.value || 1)));
+  qtyEl.value = qty;
+
+  const chosen = [...document.querySelectorAll('.addon-qty')].map(x => ({
+    a: (p.addons || []).find(a => a.id === x.dataset.addonId),
+    qty: Math.max(0, Math.floor(Number(x.value || 0)))
+  })).filter(x => x.a && x.qty > 0);
+
+  const unitPrice = Number(p.price) || 0;
+  const addonsTotal = chosen.reduce((n, x) => n + (Number(x.a.price) || 0) * x.qty, 0);
+  document.getElementById('detailTotal').textContent = money((unitPrice * qty) + addonsTotal);
+}
+
+function addCart(id) {
+  const p = products.find(x => x.id === id);
+  if (!p) return;
+  const maxStock = Math.max(1, Number(p.stock ?? 99));
+  const qty = Math.min(maxStock, Math.max(1, Math.floor(Number(document.getElementById('qty').value || 1))));
+  const addons = [...document.querySelectorAll('.addon-qty')].map(x => ({
+    a: (p.addons || []).find(a => a.id === x.dataset.addonId),
+    qty: Math.max(0, Math.floor(Number(x.value || 0)))
+  })).filter(x => x.a && x.qty > 0).map(x => ({
+    id: x.a.id,
+    name: x.a.name,
+    price: Number(x.a.price) || 0,
+    qty: x.qty
+  }));
+
+  cart.push({ id, qty, addons });
+  saveCart();
+  renderStorefront();
+  closeModal('productModal');
+  openCart();
+}
+
+function openModal(id) { document.getElementById(id).classList.add('open'); }
+function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+
+function calculateCartTotal() {
+  return cart.reduce((sum, item) => {
+    const p = products.find(y => y.id === item.id);
+    const prodSub = (Number(p?.price) || 0) * item.qty;
+    const addonSub = (item.addons || []).reduce((aSum, a) => aSum + (Number(a.price) || 0) * a.qty, 0);
+    return sum + prodSub + addonSub;
+  }, 0);
+}
+
+function openCart() { drawCart(); openModal('cartModal'); }
+
+function drawCart() {
+  const el = document.getElementById('cartItems');
+  const totalBox = document.getElementById('cartTotalBox');
+  const isOpen = settings.preorderOpen !== false;
+
+  if (!cart.length) {
+    el.innerHTML = '<p class="muted">Your bag is empty.</p>';
+    totalBox.classList.add('hidden');
+    document.getElementById('checkoutBtn').classList.add('hidden');
+    document.getElementById('checkoutForm').classList.add('hidden');
+    return;
+  }
+
+  el.innerHTML = cart.map((x, i) => {
+    const p = products.find(y => y.id === x.id);
+    const baseSub = (Number(p?.price) || 0) * x.qty;
+    const addonText = (x.addons || []).map(a => `${esc(a.name)} × ${a.qty} (${money(a.price * a.qty)})`).join(', ');
+    return `
+      <div class="cartline">
+        <div>
+          <b>${esc(p?.name || 'Product')} × ${x.qty}</b> — ${money(baseSub)}
+          ${addonText ? `<br><span class="muted">Add-ons: ${addonText}</span>` : ''}
+        </div>
+        <button class="outline" onclick="removeCart(${i})">REMOVE</button>
+      </div>`;
+  }).join('');
+
+  document.getElementById('cartGrandTotal').textContent = money(calculateCartTotal());
+  totalBox.classList.remove('hidden');
+  document.getElementById('checkoutBtn').classList.toggle('hidden', !isOpen);
+  document.getElementById('checkoutBtn').disabled = !isOpen;
+  document.getElementById('checkoutForm').classList.add('hidden');
+}
+
+function removeCart(i) { cart.splice(i, 1); saveCart(); renderStorefront(); drawCart(); }
+
+function showCheckout() {
+  if (settings.preorderOpen === false) return alert('Maaf, Pre-Order sedang ditutup.');
+  document.getElementById('checkoutForm').classList.remove('hidden');
+  document.getElementById('checkoutBtn').classList.add('hidden');
+}
+
+function readFileAsDataUrl(file) {
+  return new Promise((resolve, reject) => {
+    const r = new FileReader();
+    r.onload = () => resolve(r.result);
+    r.onerror = reject;
+    r.readAsDataURL(file);
+  });
+}
+
+document.getElementById('orderForm').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  if (!isSheetsConfigured()) {
+    return alert('Web App URL Google Sheets belum diisi di sheets-config.js.');
+  }
+  if (!cart.length) return alert('Keranjang belanja masih kosong.');
+
+  const btn = document.getElementById('submitOrderBtn');
+  btn.disabled = true;
+  btn.textContent = 'SAVING TO GOOGLE SHEETS...';
+
+  try {
+    const f = new FormData(e.target);
+    const customerName = String(f.get('name') || '').trim();
+    const whatsapp = String(f.get('phone') || '').trim();
+    let instagram = String(f.get('instagram') || '').trim();
+    if (instagram && !instagram.startsWith('@')) instagram = '@' + instagram;
+    const notes = String(f.get('notes') || '').trim();
+
+    if (customerName.length < 2 || whatsapp.length < 8 || instagram.length < 2) {
+      throw new Error('Mohon lengkapi Nama, Nomor WhatsApp, dan Username Instagram dengan benar.');
+    }
+
+    let referenceData = '';
+    const refFile = document.getElementById('referenceFile').files[0];
+    if (refFile) {
+      if (refFile.size > 1024 * 1024) throw new Error('Ukuran foto referensi maksimal 1MB untuk Google Sheets.');
+      referenceData = await readFileAsDataUrl(refFile);
+    }
+
+    const orderCode = 'DNL-' + Date.now().toString().slice(-7);
+    const itemsPayload = cart.map(x => {
+      const p = products.find(prod => prod.id === x.id);
+      return {
+        productId: x.id,
+        productName: p?.name || 'Product',
+        unitPrice: Number(p?.price) || 0,
+        qty: x.qty,
+        addons: x.addons || []
+      };
+    });
+    const totalPrice = calculateCartTotal();
+
+    const res = await apiPost({
+      action: 'create_order',
+      order: {
+        orderCode,
+        customerName,
+        whatsapp,
+        instagram,
+        notes,
+        referenceData,
+        items: itemsPayload,
+        totalPrice
+      }
+    });
+
+    if (!res || !res.ok) throw new Error(res?.error || 'Gagal menyimpan ke Google Sheets');
+
+    cart = [];
+    saveCart();
+    renderStorefront();
+
+    document.getElementById('cartItems').innerHTML = `
+      <div class="notice ok">
+        <h2>PRE-ORDER RECEIVED</h2>
+        <b>Order ID:</b> ${esc(orderCode)}<br>
+        <b>Name:</b> ${esc(customerName)}<br>
+        <b>Instagram:</b> ${esc(instagram)}<br>
+        <b>Total:</b> ${money(totalPrice)}<br>
+        <b>Status:</b> PENDING<br><br>
+        Pesanan kamu sudah tersimpan ke Google Sheets DNLOOP.
+      </div>`;
+    document.getElementById('cartTotalBox').classList.add('hidden');
+    document.getElementById('checkoutForm').classList.add('hidden');
+    document.getElementById('checkoutBtn').classList.add('hidden');
+    e.target.reset();
+  } catch (err) {
+    alert('Gagal menyimpan pesanan: ' + err.message);
+  } finally {
+    btn.disabled = false;
+    btn.textContent = 'SUBMIT PRE-ORDER';
+  }
+});
+
+async function openAdmin() {
+  openModal('adminModal');
+  const box = document.getElementById('adminContent');
+  if (!isSheetsConfigured()) {
+    box.innerHTML = `
+      <h2>SHEETS BELUM DIKONFIGURASI</h2>
+      <div class="notice err">Isi <b>webAppUrl</b> dan <b>adminToken</b> di file <b>sheets-config.js</b> terlebih dahulu.</div>`;
+    return;
+  }
+
+  if (adminSessionToken) {
+    box.innerHTML = '<div class="notice">Memverifikasi sesi admin...</div>';
+    const ok = await loadAdminData();
+    if (ok) { adminPanel(); return; }
+  }
+
+  box.innerHTML = `
+    <h2>ADMIN LOGIN</h2>
+    <p class="muted">Masukkan Token/Password Admin yang sama dengan <b>SECRET_TOKEN</b> di Apps Script.</p>
+    <form onsubmit="loginAdmin(event)">
+      <div class="field"><label>ADMIN TOKEN / PASSWORD</label><input name="token" type="password" required></div>
+      <button id="loginBtn" class="btn">LOGIN ADMIN</button>
+    </form>`;
+}
+
+async function loginAdmin(e) {
+  e.preventDefault();
+  const btn = document.getElementById('loginBtn');
+  btn.disabled = true; btn.textContent = 'CHECKING...';
+  const inputToken = e.target.token.value.trim();
+  const data = await apiGet({ action: 'admin_data', token: inputToken });
+  if (data && data.ok) {
+    adminSessionToken = inputToken;
+    sessionStorage.setItem('dn_admin_token', adminSessionToken);
+    isAdminLoggedIn = true;
+    if (Array.isArray(data.products) && data.products.length) products = data.products;
+    if (data.settings) settings = { ...DEFAULT_SETTINGS, ...data.settings };
+    orders = Array.isArray(data.orders) ? data.orders : [];
+    renderStorefront();
+    adminPanel();
+  } else {
+    alert('Token/password admin salah atau Web App belum di-deploy dengan benar.');
+    btn.disabled = false; btn.textContent = 'LOGIN ADMIN';
+  }
+}
+
+function logoutAdmin() {
+  adminSessionToken = '';
+  isAdminLoggedIn = false;
+  sessionStorage.removeItem('dn_admin_token');
+  openAdmin();
+}
+
+function setActiveTab(tab) {
+  document.querySelectorAll('.adminbar button').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
+}
+
+function adminPanel() {
+  document.getElementById('adminContent').innerHTML = `
+    <div class="eyebrow">DNLOOP / GOOGLE SHEETS ADMIN</div>
+    <h2>ADMIN DASHBOARD</h2>
+    <div class="adminbar">
+      <button class="outline active" data-tab="products" onclick="adminProducts()">PRODUCTS</button>
+      <button class="outline" data-tab="addons" onclick="adminAddons()">ADD-ONS</button>
+      <button class="outline" data-tab="orders" onclick="adminOrders()">ORDERS (${orders.length})</button>
+      <button class="outline" data-tab="settings" onclick="adminSettings()">SETTINGS & BANNER</button>
+      <button class="outline danger" onclick="logoutAdmin()">LOG OUT</button>
+    </div>
+    <div class="notice ok">Terhubung ke Google Sheets. Setiap perubahan tersimpan langsung ke sheet Anda.</div>
+    <div id="adminArea" style="margin-top:16px"></div>`;
+  adminProducts();
+}
+
+function adminProducts() {
+  setActiveTab('products');
+  document.getElementById('adminArea').innerHTML = `
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
+      <h3 style="margin:0">PRODUCT MANAGEMENT</h3>
+      <button class="btn" onclick="editProduct('new')">+ ADD PRODUCT</button>
+    </div>
+    ${products.map(p => `
+      <div class="adminproduct">
+        <img src="${esc(p.image || 'assets/pink-knit.jpeg')}">
+        <div>
+          <b>${esc(p.name)}</b> <span class="status-pill">${esc((p.category || 'KNITWEAR').toUpperCase())}</span>
+          <div class="small">${money(p.price)} · Stok: ${Number(p.stock ?? 0)} · Status: ${p.visible !== false ? 'AKTIF' : 'NONAKTIF'}</div>
+          <div class="btn-row">
+            <button class="outline" onclick="editProduct('${esc(p.id)}')">EDIT</button>
+            <button class="outline" onclick="toggleProduct('${esc(p.id)}')">${p.visible !== false ? 'NONAKTIFKAN' : 'AKTIFKAN'}</button>
+            <button class="outline danger" onclick="deleteProduct('${esc(p.id)}')">HAPUS</button>
+          </div>
+        </div>
+      </div>`).join('')}`;
+}
+
+function editProduct(id) {
+  const p = products.find(x => x.id === id) || {
+    id: 'prod_' + Date.now(), name: '', desc: '', category: 'BALACLAVA', price: 0, stock: 10, image: 'assets/pink-knit.jpeg', visible: true, addons: []
+  };
+  document.getElementById('adminArea').innerHTML = `
+    <h3>${id === 'new' ? 'TAMBAH PRODUK BARU' : 'EDIT PRODUK'}</h3>
+    <form onsubmit="saveProduct(event, '${esc(id)}')">
+      <div class="row">
+        <div class="field"><label>NAMA PRODUK *</label><input name="name" value="${esc(p.name)}" required></div>
+        <div class="field"><label>KATEGORI *</label><input name="category" value="${esc(p.category || 'BALACLAVA')}" required></div>
+      </div>
+      <div class="field"><label>DESKRIPSI PRODUK</label><textarea name="desc">${esc(p.desc)}</textarea></div>
+      <div class="row">
+        <div class="field"><label>HARGA (IDR)</label><input name="price" type="number" min="0" value="${Number(p.price) || 0}" required></div>
+        <div class="field"><label>STOK</label><input name="stock" type="number" min="0" value="${Number(p.stock ?? 10)}" required></div>
+      </div>
+      <div class="field"><label>UPLOAD FOTO (MAX 600KB · OPSIONAL)</label><input name="photo" id="prodPhotoInput" type="file" accept="image/*"></div>
+      <div class="field"><label>ATAU URL / PATH FOTO</label><input name="imageUrl" value="${esc(p.image || '')}"></div>
+      <div class="btn-row">
+        <button id="saveProdBtn" class="btn">SIMPAN PRODUK</button>
+        <button type="button" class="outline" onclick="adminProducts()">BATAL</button>
+      </div>
+    </form>`;
+}
+
+async function saveProduct(e, id) {
+  e.preventDefault();
+  const btn = document.getElementById('saveProdBtn');
+  btn.disabled = true; btn.textContent = 'SAVING...';
+  try {
+    const f = e.target;
+    const old = products.find(x => x.id === id);
+    const docId = id === 'new' ? 'prod_' + Date.now() : id;
+    let imageUrl = f.imageUrl.value.trim() || 'assets/pink-knit.jpeg';
+    const file = document.getElementById('prodPhotoInput').files[0];
+    if (file) {
+      if (file.size > 600 * 1024) throw new Error('Ukuran gambar maksimal 600KB untuk disimpan di Google Sheets, atau gunakan link URL gambar.');
+      imageUrl = await readFileAsDataUrl(file);
+    }
+    const prodObj = {
+      id: docId,
+      name: f.name.value.trim(),
+      category: f.category.value.trim().toUpperCase(),
+      desc: f.desc.value.trim(),
+      price: Math.max(0, Number(f.price.value) || 0),
+      stock: Math.max(0, Math.floor(Number(f.stock.value) || 0)),
+      image: imageUrl,
+      visible: old ? (old.visible !== false) : true,
+      addons: old?.addons || []
+    };
+    const res = await apiPost({ action: 'upsert_product', token: adminSessionToken, product: prodObj });
+    if (!res || !res.ok) throw new Error(res?.error || 'Gagal menyimpan produk');
+    await loadAdminData();
+    adminProducts();
+  } catch (err) {
+    alert('Gagal menyimpan produk: ' + err.message);
+    btn.disabled = false; btn.textContent = 'SIMPAN PRODUK';
+  }
+}
+
+async function toggleProduct(id) {
+  const p = products.find(x => x.id === id);
+  if (!p) return;
+  await apiPost({ action: 'upsert_product', token: adminSessionToken, product: { ...p, visible: !(p.visible !== false) } });
+  await loadAdminData();
+  adminProducts();
+}
+
+async function deleteProduct(id) {
+  if (!confirm('Hapus produk ini dari Google Sheets?')) return;
+  await apiPost({ action: 'delete_product', token: adminSessionToken, id });
+  await loadAdminData();
+  adminProducts();
+}
+
+function adminAddons() {
+  setActiveTab('addons');
+  document.getElementById('adminArea').innerHTML = `
+    <h3>ADD-ON CATALOG PER PRODUK</h3>
+    ${products.map(p => `
+      <div class="feature" style="margin-bottom:14px">
+        <div style="display:flex;justify-content:space-between;align-items:center">
+          <b>${esc(p.name)}</b>
+          <button class="btn" style="padding:8px 12px" onclick="editAddon('${esc(p.id)}', 'new')">+ ADD-ON</button>
+        </div>
+        <div style="margin-top:10px">
+          ${(p.addons && p.addons.length)
+            ? p.addons.map(a => `
+              <div class="cartline">
+                <div><b>${esc(a.name)}</b> — ${money(a.price)}<br><span class="small">${esc(a.desc || '')}</span></div>
+                <div class="btn-row" style="margin:0">
+                  <button class="outline" onclick="editAddon('${esc(p.id)}', '${esc(a.id)}')">EDIT</button>
+                  <button class="outline danger" onclick="deleteAddon('${esc(p.id)}', '${esc(a.id)}')">HAPUS</button>
+                </div>
+              </div>`).join('')
+            : '<p class="small">Belum ada add-on pada produk ini.</p>'}
+        </div>
+      </div>`).join('')}`;
+}
+
+function editAddon(productId, addonId) {
+  const p = products.find(x => x.id === productId);
+  if (!p) return;
+  const a = (p.addons || []).find(x => x.id === addonId) || { id: 'add_' + Date.now(), name: '', desc: '', price: 0 };
+  document.getElementById('adminArea').innerHTML = `
+    <h3>${addonId === 'new' ? 'TAMBAH' : 'EDIT'} ADD-ON (${esc(p.name)})</h3>
+    <form onsubmit="saveAddon(event, '${esc(productId)}', '${esc(addonId)}')">
+      <div class="field"><label>NAMA ADD-ON *</label><input name="name" value="${esc(a.name)}" required></div>
+      <div class="field"><label>DESKRIPSI SINGKAT</label><textarea name="desc">${esc(a.desc || '')}</textarea></div>
+      <div class="field"><label>HARGA ADD-ON (IDR) *</label><input name="price" type="number" min="0" value="${Number(a.price) || 0}" required></div>
+      <div class="btn-row">
+        <button class="btn">SIMPAN ADD-ON</button>
+        <button type="button" class="outline" onclick="adminAddons()">BATAL</button>
+      </div>
+    </form>`;
+}
+
+async function saveAddon(e, productId, addonId) {
+  e.preventDefault();
+  const p = products.find(x => x.id === productId);
+  if (!p) return;
+  const f = e.target;
+  const list = Array.isArray(p.addons) ? [...p.addons] : [];
+  const newItem = { id: addonId === 'new' ? 'add_' + Date.now() : addonId, name: f.name.value.trim(), desc: f.desc.value.trim(), price: Math.max(0, Number(f.price.value) || 0) };
+  const idx = list.findIndex(x => x.id === addonId);
+  if (idx >= 0) list[idx] = newItem; else list.push(newItem);
+  await apiPost({ action: 'upsert_product', token: adminSessionToken, product: { ...p, addons: list } });
+  await loadAdminData();
+  adminAddons();
+}
+
+async function deleteAddon(productId, addonId) {
+  if (!confirm('Hapus add-on ini?')) return;
+  const p = products.find(x => x.id === productId);
+  if (!p) return;
+  const list = (p.addons || []).filter(a => a.id !== addonId);
+  await apiPost({ action: 'upsert_product', token: adminSessionToken, product: { ...p, addons: list } });
+  await loadAdminData();
+  adminAddons();
+}
+
+function adminOrders() {
+  setActiveTab('orders');
+  const statuses = ['PENDING', 'CONFIRMED', 'IN PRODUCTION', 'READY / SHIPPED', 'CANCELLED'];
+  document.getElementById('adminArea').innerHTML = `
+    <h3>CUSTOMER ORDERS (${orders.length})</h3>
+    ${orders.length ? orders.map(o => `
+      <div class="feature" style="margin-bottom:12px">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
+          <b>${esc(o.orderCode)} · ${esc(o.customerName)}</b>
+          <select onchange="updateOrderStatus('${esc(o.docId)}', this.value)" style="background:#080808;color:#fff;border:1px solid #666;padding:6px 10px">
+            ${statuses.map(st => `<option value="${st}" ${o.status === st ? 'selected' : ''}>${st}</option>`).join('')}
+          </select>
+        </div>
+        <p style="margin:8px 0">
+          WA: <a href="https://wa.me/${esc(String(o.whatsapp || '').replace(/\D/g, ''))}" target="_blank" style="color:#fff">${esc(o.whatsapp)}</a> ·
+          IG: <b>${esc(o.instagram)}</b><br>
+          <b>Total: ${money(o.totalPrice)}</b>
+        </p>
+        <div class="small" style="border-top:1px solid #292929;padding-top:8px">
+          ${(o.items || []).map(it => {
+            const ad = (it.addons || []).map(a => `${a.name} ×${a.qty}`).join(', ');
+            return `• ${esc(it.productName)} × ${it.qty}${ad ? ' [Add-ons: ' + esc(ad) + ']' : ''}`;
+          }).join('<br>')}
+          ${o.notes ? `<br><b>Catatan:</b> ${esc(o.notes)}` : ''}
+          ${o.referenceUrl ? `<br><a href="${esc(o.referenceUrl)}" target="_blank" style="color:#4ade80">[Lihat Foto Referensi]</a>` : ''}
+        </div>
+      </div>`).join('') : '<p class="muted">Belum ada pesanan masuk.</p>'}`;
+}
+
+async function updateOrderStatus(docId, newStatus) {
+  await apiPost({ action: 'update_order_status', token: adminSessionToken, docId, status: newStatus });
+  await loadAdminData();
+}
+
+function adminSettings() {
+  setActiveTab('settings');
+  document.getElementById('adminArea').innerHTML = `
+    <h3>STORE SETTINGS, BANNER & PRE-ORDER</h3>
+    <form onsubmit="saveSettings(event)">
+      <div class="field"><label>TOP BANNER TEXT</label><input name="bannerText" value="${esc(settings.bannerText || '')}"></div>
+      <div class="field"><label>PENGUMUMAN TOKO</label><textarea name="announcement">${esc(settings.announcement || '')}</textarea></div>
+      <div class="row">
+        <div class="field">
+          <label>STATUS PRE-ORDER</label>
+          <select name="preorderOpen">
+            <option value="true" ${settings.preorderOpen !== false ? 'selected' : ''}>OPEN</option>
+            <option value="false" ${settings.preorderOpen === false ? 'selected' : ''}>CLOSED</option>
+          </select>
+        </div>
+        <div class="field"><label>TEKS BADGE PRE-ORDER</label><input name="preorderNote" value="${esc(settings.preorderNote || 'PRE-ORDER OPEN')}"></div>
+      </div>
+      <div class="row">
+        <div class="field"><label>INSTAGRAM URL</label><input name="instagram" value="${esc(settings.instagram || '')}"></div>
+        <div class="field"><label>WHATSAPP NUMBER (62...)</label><input name="whatsapp" value="${esc(settings.whatsapp || '')}"></div>
+      </div>
+      <button id="saveSetBtn" class="btn">SIMPAN PENGATURAN</button>
+    </form>`;
+}
+
+async function saveSettings(e) {
+  e.preventDefault();
+  const btn = document.getElementById('saveSetBtn');
+  btn.disabled = true; btn.textContent = 'SAVING...';
+  try {
+    const f = e.target;
+    const newSet = {
+      bannerText: f.bannerText.value.trim(),
+      announcement: f.announcement.value.trim(),
+      preorderOpen: f.preorderOpen.value === 'true',
+      preorderNote: f.preorderNote.value.trim(),
+      instagram: f.instagram.value.trim(),
+      whatsapp: f.whatsapp.value.trim()
+    };
+    const res = await apiPost({ action: 'save_settings', token: adminSessionToken, settings: newSet });
+    if (!res || !res.ok) throw new Error(res?.error || 'Gagal menyimpan pengaturan');
+    await loadAdminData();
+    alert('Pengaturan tersimpan ke Google Sheets!');
+  } catch (err) {
+    alert('Gagal menyimpan pengaturan: ' + err.message);
+  } finally {
+    btn.disabled = false; btn.textContent = 'SIMPAN PENGATURAN';
+  }
+}
+
+loadPublicState();
+</script>
+</body>
+</html>
