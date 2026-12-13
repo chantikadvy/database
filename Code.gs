@@ -151,8 +151,29 @@ function doGet(e) {
         settings: readSettings(setSheet),
         orders: readOrders(ordSheet)
       });
-    }
+    if (action === "track_order"){
+      const code = String((e && e.parameter && e.parameter.code) || "").trim().toUpperCase();
+      if (!code) return jsonOut({ ok: false, error: "Masukkan kode pesanan." });
 
+      const orders = readOrders(ordSheet);
+      const found = orders.find(o => String(o.orderCode || "").trim().toUpperCase() === code);
+
+      if (!found) {
+        return jsonOut({ ok: false, error: "Kode pesanan tidak ditemukan." });
+      }
+
+      return jsonOut({
+        ok: true,
+        order: {
+          orderCode: found.orderCode,
+          customerName: found.customerName,
+          items: found.items,
+          totalPrice: found.totalPrice,
+          status: found.status,
+          createdAt: found.createdAt
+        }
+      });
+    }
     return jsonOut({ ok: false, error: "Unknown action" });
   } catch (err) {
     return jsonOut({ ok: false, error: err.message });
