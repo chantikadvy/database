@@ -108,6 +108,7 @@ button{cursor:pointer}
   <nav class="navlinks">
     <a href="#shop">SHOP</a>
     <a href="#about">ABOUT</a>
+        <button class="ghost" onclick="openTrack()">TRACK ORDER</button>
     <button class="ghost" onclick="openCart()">BAG (<span id="bagCount">0</span>)</button>
   </nav>
   <button class="outline" onclick="openAdmin()">ADMIN</button>
@@ -202,7 +203,19 @@ button{cursor:pointer}
     <div id="adminContent"></div>
   </div>
 </div>
-
+<div class="modal" id="trackModal">
+  <div class="dialog">
+    <button class="close" onclick="closeModal('trackModal')">×</button>
+    <div class="eyebrow">DNLOOP / ORDER STATUS</div>
+    <h2>TRACK YOUR ORDER</h2>
+    <p class="muted" style="font-size:12px">Masukkan kode pesanan (contoh: <b>DNL-5363998</b>) untuk melihat status terbaru.</p>
+    <form onsubmit="submitTrackOrder(event)" style="display:flex;gap:8px;margin:14px 0">
+      <input id="trackCodeInput" required placeholder="DNL-XXXXXXX" style="flex:1;background:#080808;border:1px solid #444;color:white;padding:12px;text-transform:uppercase">
+      <button id="trackBtn" class="btn">CEK STATUS</button>
+    </form>
+    <div id="trackResult"></div>
+  </div>
+</div>
 <script src="sheets-config.js"></script>
 <script>
 const DEFAULT_PRODUCTS = [
@@ -935,7 +948,71 @@ async function saveSettings(e) {
     btn.disabled = false; btn.textContent = 'SIMPAN PENGATURAN';
   }
 }
+function openTrack() {
+  document.getElementById('trackResult').innerHTML = '';
+  openModal('trackModal');
+  setTimeout(() => document.getElementById('trackCodeInput')?.focus(), 50);
+}
 
+async function submitTrackOrder(e) {
+  e.preventDefault();
+  if (!isSheetsConfigured()) {
+    return alert('Web App URL Google Sheets belum diisi di sheets-config.js.');
+  }
+
+  const input = document.getElementById('trackCodeInput');
+  const btn = document.getElementById('trackBtn');
+  const resBox = document.getElementById('trackResult');
+  const code = String(input.value || '').trim().toUpperCase();
+
+  if (!code) return;
+
+  btn.disabled = true;
+  btn.textContent = 'CHECKING...';
+  resBox.innerHTML = '<div class="notice">Mencari data pesanan di Google Sheets...</div>';
+
+  try {
+    const data = await apiGet({ action: 'track_order', code });
+    if (!data || !data.ok || !data.order) {
+      throw new Error(data?.error || 'Kode pesanan tidak ditemukan.');
+    }
+
+    const o = data.order;
+    const itemsHtml = (o.items || []).map(it => {
+      const ad = (it.addons || []).map(a => `${esc(a.name)} ×${a.qty}`).join(', ');
+      return `• ${esc(it.productName)} × ${it.qty}${ad ? ' [Add-ons: ' + esc(ad) + ']' : ''}`;
+    }).join('<br>');
+
+    const statusColors = {
+      'PENDING': '#facc15',
+      'CONFIRMED': '#38bdf8',
+      'IN PRODUCTION': '#c084fc',
+      'READY / SHIPPED': '#4ade80',
+      'CANCELLED': '#f87171'
+    };
+    const stUpper = String(o.status || 'PENDING').toUpperCase();
+    const stColor = statusColors[stUpper] || '#eee';
+
+    resBox.innerHTML = `
+      <div class="notice ok" style="border-color:#444;color:#eee">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px">
+          <b style="font-size:14px;letter-spacing:1px">${esc(o.orderCode)}</b>
+          <span class="status-pill" style="border-color:${stColor};color:${stColor};font-weight:bold">${esc(stUpper)}</span>
+        </div>
+        <b>Nama:</b> ${esc(o.customerName)}<br>
+        <b>Total:</b> ${money(o.totalPrice)}<br>
+        ${o.createdAt ? `<b>Waktu Order:</b> ${esc(o.createdAt)}<br>` : ''}
+        <div class="small" style="border-top:1px solid #292929;margin-top:10px;padding-top:8px;color:#ccc">
+          ${itemsHtml || '-'}
+        </div>
+      </div>`;
+  } catch (err) {
+    resBox.innerHTML = `<div class="notice err">${esc(err.message)}</div>`;
+  } finally {
+    btn.disabled = false;
+    btn.textContent = 'CEK STATUS';
+  }
+}
 loadPublicState();
 </script>
 </body>
